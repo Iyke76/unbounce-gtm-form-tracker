@@ -1,6 +1,6 @@
 {
   "name": "unbounce-gtm-form-tracker",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "private": true,
   "description": "Tests for the Unbounce GTM form listener",
   "license": "MIT",

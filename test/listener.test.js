@@ -103,7 +103,7 @@ const noSvc = (p) => { if (p && p.ec_raw_fields) delete p.ec_raw_fields.service;
   }
   { const w = await win('350', { rawFields: true }, { formName: true }); await fill(w, ALL); await submit(w); check('11 form_name from the Hidden field', succ(w)[0].form_name === 'quote_request' && succ(w)[0].ec_name === 'Janet Tester', succ(w)[0]);
     const n = await win('350', { formNameField: '' }, { formName: true }); await fill(n, ALL); await submit(n); check('11 formNameField empty: no form_name', !('form_name' in succ(n)[0])); }
-  { const w = await win('350', {}, {}); await fill(w, ['email']); const i = ev(w, 'ec_form_interaction')[0] || {}; await sleep(1400); const h = ev(w, 'ec_tracker_initialized')[0] || {}; check('13 heartbeat', h.ec_tracker_version === w._ec_unbounce_tracker_version && h.ec_pii_mode === 'plain' && h.ec_abandon === true, h); check('13 interaction: event first, lean', Object.keys(i)[0] === 'event' && !('form_url' in i) && i.form_id === FID, i); check('13 version 3.5.0', w._ec_unbounce_tracker_version === '3.5.0'); }
+  { const w = await win('350', {}, {}); await fill(w, ['email']); const i = ev(w, 'ec_form_interaction')[0] || {}; await sleep(1400); const h = ev(w, 'ec_tracker_initialized')[0] || {}; check('13 heartbeat', h.ec_tracker_version === w._ec_unbounce_tracker_version && h.ec_pii_mode === 'plain' && h.ec_abandon === true, h); check('13 interaction: event first, lean', Object.keys(i)[0] === 'event' && !('form_url' in i) && i.form_id === FID, i); check('13 version 3.5.1', w._ec_unbounce_tracker_version === '3.5.1'); }
 
   // Unbounce fixes
   for (const html5 of [true, false]) {

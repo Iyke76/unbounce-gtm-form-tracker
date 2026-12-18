@@ -32,7 +32,7 @@ ec_tracker_initialized
 
 `unbounce_form_success` fires on the first of these after a submit (button click or the Enter key):
 
-- The confirmation dialog or a success/thank-you node renders
+- The confirmation dialog or a success/thank-you node renders (including Unbounce's lightbox dialog, which is added outside the form)
 - The form is removed or hidden
 - A new node appears next to the form during the submit window
 - The page unloads inside the submit window (`pagehide`, Unbounce's redirect after a valid submit), with no validation error showing
@@ -270,7 +270,7 @@ invalid_event
 error_render
 ```
 
-`pagehide` is the weakest success method. It exists because Unbounce can redirect after submission. Since 3.5.0 it no longer fires while a validation error is showing, but segment or QA those events separately if you use them for paid-media optimization.
+`pagehide` is the weakest success method. It exists because Unbounce can redirect after submission. Since 3.5.0 it no longer fires while a validation error is showing, and since 3.5.1 it never fires after a failed attempt (an error message, or the browser's own validation blocking the submit) until the visitor submits again. Segment or QA those events separately if you use them for paid-media optimization.
 
 `generic_node` is also a fallback. It helps catch plain Unbounce confirmation replacements, but it should be tested on pages with heavy popups, chat widgets, or A/B testing scripts.
 
@@ -342,7 +342,7 @@ Event name equals ec_tracker_initialized
 
 ## Version
 
-Current version: `3.5.0`. See `CHANGELOG.md`.
+Current version: `3.5.1`. See `CHANGELOG.md`.
 
 ## Tests
 

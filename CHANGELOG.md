@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.5.1 (2026-12-18)
+
+Fixes from a test on published Unbounce pages, one from the current builder and one from the older builder, with Unbounce's own scripts running. No new options and no change to event names or keys.
+
+- The confirmation dialog is seen as `confirmation_render`. Unbounce opens it as a lightbox outside the form, which 3.5.0 did not watch, so a lead only counted if the visitor left the page within the submit window. A visitor who read the dialog for longer was counted as an abandon
+- A submit that the browser's own validation blocked (for example a badly typed email in a `required` field), followed by leaving the page, no longer counts as a lead. Any failed attempt now stops the `pagehide` guess until the visitor submits again
+- Pages from the older builder are tracked. Their button is a link outside the `<form>`, so 3.5.0 never saw the submit and counted valid leads as abandons. The listener now finds that button, and the older builder's error box at the top of the page counts as a failed attempt
+- Pressing Enter, and the button click the browser makes for it, count as one attempt, not two
+
+Known gap, unchanged: if Unbounce's server rejects a valid submit (it shows an alert) and the visitor then leaves within the submit window, the `pagehide` guess still counts a lead. `strictSuccess: true` removes it, but it also drops real redirect leads, so use it only where a dialog or a thank-you page confirms every lead.
+
 ## 3.5.0 (2026-12-18)
 
 Privacy and data-minimisation update (the v3.4.0 changes, shipped here for the first time) plus form abandonment tracking. Every change is config-controlled: `payload: 'full'` + `failedPayload: 'full'` + `piiMode: 'plain'` + `trackAbandon: false` reproduce the 3.3.0 payload apart from the fixes marked *.
