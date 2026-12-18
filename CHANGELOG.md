@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.5.0 (2026-12-18)
+
+Privacy and data-minimisation update (the v3.4.0 changes, shipped here for the first time) plus form abandonment tracking. Every change is config-controlled: `payload: 'full'` + `failedPayload: 'full'` + `piiMode: 'plain'` + `trackAbandon: false` reproduce the 3.3.0 payload apart from the fixes marked *.
+
+**Check your numbers after updating:** lead counts can go down where people left the page after a validation error, because 3.3.0 counted those as leads. They can go up where visitors submit with the Enter key and the page redirects, which 3.3.0 missed.
+
+- `event` is the first key in every push
+- `piiMode`: `'plain'` (default, as before), `'hashed'` (email and phone only as `ec_email_sha256` / `ec_phone_sha256`, with `hashWaitMs` so an instant submit still gets its hash) or `'none'` (no contact data)
+- `rawFields` accepts an array of field IDs as an allowlist
+- `formNameField` (default `'form_name'`): a Hidden field, pushed as `form_name` and never classified as contact data
+- `failedPayload: 'minimal'` (default): failed events carry no contact data, hashes or raw fields
+- `payload: 'lean'` (default): no `ec_attribution` object, `ec_first_landing`, `ec_first_referrer`, `ec_first_ts`, `ec_time_to_submit_ms` or `form_url`, no blank keys; `ec_tracker_version` and `ec_dedupe_basis` only with `debug: true`
+- Stale-key reset: keys from an earlier push that the new event does not set are cleared first
+- In `'hashed'` and `'none'` mode the thank-you recovery copy holds no plain contact data and lives in sessionStorage only
+- New `unbounce_form_abandon` event: a started form left unsubmitted (`pagehide`, tab hidden, SPA route change), with `ec_abandon_stage`, `ec_abandon_field`, `ec_fields_completed`, `ec_fields_total` and `ec_time_on_form_s`. Never carries what was typed. `trackAbandon` and `abandonOnHidden` options
+- A success after the visitor came back to a hidden tab carries `ec_resumed: true`, on the form page and on a thank-you page
+- Heartbeat adds `ec_pii_mode` and `ec_abandon`; `status()` lists the new options and per-form abandon state
+- \* A submit with a validation error showing, followed by leaving the page, no longer fires a success. 3.3.0 counted it as a lead
+- \* A submit with the Enter key is seen as a submit, not only a button click
+- \* Unticked checkboxes and radio buttons are no longer read as values. 3.3.0 could read an unticked radio option as the value, and when the form was cleared before the confirmation, the unticked options made it look filled, so the contact data was lost (K3)
+- \* Only fields that look like a name go into `ec_name` (K5). A field such as Roof Type or Project Location used to end up there. Fields with no label, placeholder or name-like field ID keep the old behaviour; email, phone and zip are still found by value
+- \* A success never borrows another form's stored data, and a thank-you page only recalls a form that was actually submitted, not one that was only typed into (K1)
+- \* Lean mode always drops `form_url` (K2)
+- \* `ec_resumed` travels in the stored record, so a thank-you page success keeps it (K4)
+- \* A form that another script (such as WhatConverts) wraps in its own `<form>` tag is tracked once
+- \* API key, secret, access or auth token, CSRF and nonce fields are always stripped
+- \* With PII consent denied, the first, last, company and address keys are stripped too (3.3.0 stripped only name, email and phone)
+- Public tests (`npm test`) and an importable GTM container
+
+Based on Unbounce's published page markup and documentation (December 2026) and automated tests with a stand-in for Unbounce's form runtime. Not yet tested on a live Unbounce page.
+
 ## 3.3.0 (2026-11-06)
 
 Rebuilt from the universal tracker v3.3.0. Existing event names and keys are unchanged, so current triggers and variables keep working.
